@@ -1,0 +1,20 @@
+const assert=require('node:assert/strict'),P=require('../dist/protocol.js');
+function data(len,i,v){const a=new Uint8Array(len);a[i]=v;return new DataView(a.buffer);}
+const sw={vendorId:0x057e,productId:0x2009},eight={vendorId:0x2dc8,productId:0x6012,productName:'8BitDo Ultimate 2'};
+assert.equal(P.decode(sw,0x30,data(48,1,0x60)).percent,75);
+assert.equal(P.decode(sw,0x21,data(48,1,0x50)).status,'Cargando');
+assert.equal(P.decode(sw,0x30,data(48,1,0xe0)),null);
+assert.equal(P.decode(sw,0x3f,data(48,1,0)),null);
+assert.equal(P.decode(eight,1,data(33,13,0xc9)).percent,73);
+assert.equal(P.decode(eight,4,data(33,13,0xc9)).status,'Cargando');
+assert.equal(P.decode(eight,1,data(12,11,0)),null);
+assert.equal(P.decode(eight,1,data(33,13,127)),null);
+assert.equal(P.decode({vendorId:0x054c,productId:0x0ce6},1,data(63,52,0x17)).percent,70);
+assert.equal(P.decode({vendorId:0x054c,productId:0x09cc},0x11,data(77,31,0x1b)).percent,100);
+assert.equal(P.decode({vendorId:0x1234,productId:0x4321},0x30,data(48,1,0x60)),null);
+console.log('11 protocol checks passed');
+const dongle={vendorId:0x2dc8,productId:0x310b};
+const packet=new Uint8Array(63);packet.set([4,4,0,0x21,1]);packet[17]=63;
+assert.equal(P.decode(dongle,2,new DataView(packet.buffer)).percent,63);
+packet[3]=0;assert.equal(P.decode(dongle,2,new DataView(packet.buffer)),null);
+console.log('Vendor query tests passed');
