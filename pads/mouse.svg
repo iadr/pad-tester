@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg id="mouse" class="controller" viewBox="0 0 240 380" role="img" aria-labelledby="title desc" xmlns="http://www.w3.org/2000/svg">
+  <title id="title">Five button mouse</title><desc id="desc">Mouse with individually identified primary, wheel and side buttons.</desc>
+  <defs><style>.body{fill:#d3d3d3;stroke:#3e4b50;stroke-width:5}.button{fill:#fff;stroke:#3e4b50;stroke-width:4}.detail{fill:#3e4b50}.label{fill:#3e4b50;font:600 12px Arial,sans-serif;text-anchor:middle;pointer-events:none}</style><filter id="shadow" x="-20%" y="-10%" width="140%" height="130%"><feDropShadow dx="0" dy="5" stdDeviation="5" flood-color="#000" flood-opacity=".2"/></filter></defs>
+  <path class="body" d="M120 12C59 12 24 57 24 120v134c0 68 40 114 96 114s96-46 96-114V120C216 57 181 12 120 12Z" filter="url(#shadow)"/>
+  <g id="mouse-buttons">
+    <path id="mouse-LeftClick" data-button-id="LeftClick" class="button" d="M116 19C64 21 32 58 32 120v36h84Z"/><text class="label" x="73" y="106">LEFT</text>
+    <path id="mouse-RightClick" data-button-id="RightClick" class="button" d="M124 19c52 2 84 39 84 101v36h-84Z"/><text class="label" x="167" y="106">RIGHT</text>
+    <g id="mouse-MiddleClick" data-button-id="MiddleClick"><rect class="button" x="103" y="51" width="34" height="79" rx="17"/><rect class="detail" x="115" y="65" width="10" height="36" rx="5"/><path d="M120 70v26M115 78h10M115 88h10" fill="none" stroke="#d3d3d3" stroke-width="2"/></g>
+    <g id="mouse-Button4" data-button-id="Button4"><rect class="button" x="16" y="177" width="28" height="55" rx="12"/><path class="detail" d="m24 205 12-9v18z"/></g>
+    <g id="mouse-Button5" data-button-id="Button5"><rect class="button" x="16" y="238" width="28" height="55" rx="12"/><path class="detail" d="m36 266-12-9v18z"/></g>
+  </g>
+  <path class="detail" d="M65 326c14 20 32 29 55 29s41-9 55-29c-18 9-36 13-55 13s-37-4-55-13Z" opacity=".18"/>
+</svg>
