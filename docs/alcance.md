@@ -1,4 +1,4 @@
-# PadScope
+# PadChecker
 
 Herramienta web de escritorio para comprobar que cada entrada de un mando llega al navegador y consultar su nivel de carga cuando el dispositivo lo expone. HTML, CSS y JavaScript nativos, servidos por HTTPS o localhost. Sin cuentas ni servidor de aplicacion.
 
