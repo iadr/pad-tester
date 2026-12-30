@@ -18,3 +18,8 @@ Reusar IDs de piezas donde existan. PlayStation expone leftStick y rightStick; X
 ## Validacion manual
 
 Comprobar pulsacion, suelta, diagonal, movimiento simultaneo de ambos sticks, clic con el stick desplazado y gatillos a medio recorrido. Confirmar que SVG y grilla coinciden y que el cambio de mando limpia el dibujo.
+## Implementación en React
+
+El frontend actual implementa identificación por VID/PID y nombre, un visor Xbox por defecto y selección visual de PlayStation, Switch Pro y Switch 2 Pro. La animación del SVG reutiliza sus zonas y las tapas existentes, manteniendo el DOM montado entre cuadros. Los valores crudos siguen visibles para distribuciones desconocidas; el usuario puede probar el orden estándar bajo su responsabilidad.
+
+Se han verificado con muestras sintéticas en navegador: pulsación/suelta, cruceta diagonal, clic con un stick desplazado, dos sticks simultáneos, gatillos parciales, cambio de mando, distribuciones alternativas, mapeo manual y desconexión. Sigue pendiente la validación con hardware real indicada arriba.

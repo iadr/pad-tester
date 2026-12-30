@@ -1,4 +1,4 @@
-﻿* { box-sizing: border-box; }
+* { box-sizing: border-box; }
 :root {
   color-scheme: dark;
   font-family: system-ui, sans-serif;
@@ -35,7 +35,32 @@ button:hover, select:hover { border-color: var(--accent); }
 .heading { margin-bottom: 14px; }
 .heading span, #reset { font-size: .8rem; }
 .viewer { grid-area: viewer; display: flex; flex-direction: column; }
-.viewer img { display: block; width: min(100%, 440px); height: 230px; object-fit: contain; margin: auto; }
+.device-info { display: grid; gap: 5px; margin-bottom: 14px; }
+.device-meta { display: flex; flex-wrap: wrap; align-items: baseline; gap: 5px 12px; color: var(--muted); font-size: .8rem; }
+.device-meta details { min-width: 0; max-width: 100%; }
+.device-meta summary { cursor: pointer; }
+.device-meta code { display: block; overflow-wrap: anywhere; }
+.viewer-controls { display: flex; align-items: center; flex-wrap: wrap; gap: 8px 12px; font-size: .86rem; }
+.viewer-controls select { max-width: 100%; }
+.mapping-notice { margin-top: 8px; color: var(--muted); font-size: .8rem; }
+.mapping-toggle { display: flex; align-items: center; gap: 6px; margin-top: 8px; }
+.mapping-toggle input { accent-color: var(--accent); }
+.controller-visual { width: 100%; flex: 1; display: grid; place-items: center; padding: 24px 3px; min-height: 240px; }
+.controller-visual svg { display: block; width: min(100%, 480px); height: auto; overflow: visible; }
+.controller-visual .pad-hotspot {
+  fill: var(--accent) !important; fill-opacity: .38 !important;
+  stroke: var(--accent) !important; stroke-opacity: 1 !important;
+  stroke-width: 2.5 !important; pointer-events: none;
+  filter: drop-shadow(0 0 3px var(--accent));
+}
+.controller-visual .pad-stick-cap[data-pressed="true"] {
+  fill: var(--accent) !important;
+  filter: drop-shadow(0 0 4px var(--accent));
+}
+@media (prefers-reduced-motion: reduce) {
+  /* Inputs are measurements; do not smooth or interpolate their motion. */
+  .controller-visual .pad-hotspot, .controller-visual .pad-stick-cap { filter: none; }
+}
 #activity { text-align: center; min-height: 1.5em; overflow-wrap: anywhere; }
 .buttons { grid-area: buttons; }
 .axes { grid-area: axes; }

@@ -1,5 +1,6 @@
-﻿import type { CSSProperties } from 'react';
+import type { CSSProperties } from 'react';
 import type { Axis } from './gamepad';
+import { stickPosition } from './controllers';
 
 function AxisReading({ label, axis }: { label: string; axis: Axis }) {
   return <span className="axis-reading">
@@ -8,10 +9,10 @@ function AxisReading({ label, axis }: { label: string; axis: Axis }) {
 }
 
 function Stick({ name, x, y }: { name: string; x: Axis; y: Axis }) {
-  const radius = Math.max(1, Math.hypot(x.value, y.value));
+  const positionOnPad = stickPosition(x.value, y.value);
   const position = {
-    '--x': (50 + 44 * x.value / radius) + '%',
-    '--y': (50 + 44 * y.value / radius) + '%',
+    '--x': (50 + 44 * positionOnPad.x) + '%',
+    '--y': (50 + 44 * positionOnPad.y) + '%',
   } as CSSProperties;
 
   return <div className="stick">
@@ -22,10 +23,11 @@ function Stick({ name, x, y }: { name: string; x: Axis; y: Axis }) {
   </div>;
 }
 
-export function Axes({ axes, standard, triggers, reset }: {
+export function Axes({ axes, standard, triggers, triggerLabels, reset }: {
   axes: readonly Axis[];
   standard: boolean;
   triggers: readonly number[];
+  triggerLabels: readonly string[];
   reset: () => void;
 }) {
   const sticks = standard ? ['Stick izquierdo', 'Stick derecho'].slice(0, Math.floor(axes.length / 2)) : [];
@@ -44,7 +46,7 @@ export function Axes({ axes, standard, triggers, reset }: {
     </div>
     {triggers.length === 2 && <div id="triggers">
       {triggers.map((value, index) => {
-        const name = index ? 'RT' : 'LT';
+        const name = triggerLabels[index];
         return <div key={name}>
           <label htmlFor={name}>{name}</label>{' '}{Math.round(value * 100)}%
           <progress id={name} max={1} value={value} />

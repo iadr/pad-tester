@@ -1,25 +1,39 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { createRoot } from 'react-dom/client';
-import controller from '../../pads/xbox-one.svg';
 import { Axes } from './axes';
-import { buttonNames, useGamepad } from './gamepad';
+import { ControllerView } from './controller-view';
+import { buttonName, canUseStandardMapping, layouts, standardControls, triggerValues, type Layout } from './controllers';
+import { deviceKey, useGamepad } from './gamepad';
 import './style.css';
 
-const restingButtons = buttonNames.map(() => ({ pressed: false, value: 0 }));
+const restingButtons = standardControls.map(() => ({ pressed: false, value: 0 }));
+type Preferences = { source: string; layout: Layout | 'auto'; manualMapping: boolean };
 
 function App() {
-  const [demo, setDemo] = useState(false);
+  const [demoEnabled, setDemo] = useState(false);
+  const demo = import.meta.env.DEV && demoEnabled;
   const [selected, setSelected] = useState<number | null>(null);
+  const [preferences, setPreferences] = useState<Preferences>({ source: '', layout: 'auto', manualMapping: false });
   const { devices, reading, resetAxes } = useGamepad(demo, selected);
   const device = devices.find((pad) => pad.index === selected) ?? devices[0];
-  const sample = reading?.sample;
-  const standard = sample?.mapping === 'standard';
+  const source = demo ? 'demo' : device ? deviceKey(device) : '';
+  useEffect(() => {
+    setPreferences({ source, layout: 'auto', manualMapping: false });
+  }, [source]);
+  // Never display the previous pad's frame against a newly selected device.
+  const current = reading?.source === source ? reading : null;
+  const sample = current?.sample;
+  const identity = demo ? undefined : device?.identity;
+  const preference = preferences.source === source ? preferences : { source, layout: 'auto' as const, manualMapping: false };
+  const layout = preference.layout === 'auto' ? identity?.layout ?? 'xbox' : preference.layout;
+  const standard = !!sample && canUseStandardMapping(sample.mapping, preference.manualMapping);
   const buttons = (sample?.buttons ?? restingButtons).map((button, index) => ({
     ...button,
-    name: ((standard || !sample) && buttonNames[index]) || 'B' + index,
+    index,
+    name: buttonName(layout, standard || !sample, index),
   }));
   const active = buttons.filter((button) => button.pressed);
-  const triggers = standard ? buttons.slice(6, 8).map((button) => button.value) : [];
+  const triggers = triggerValues(buttons, standard);
 
   return <>
     <header><div className="top"><a className="brand" href="./">Pad<span>Checker</span></a></div></header>
@@ -27,38 +41,74 @@ function App() {
       <section className="intro">
         <div>
           <h1>Prueba de mando</h1>
-          <p role="status">{demo ? 'Demostracion activa' : device ? 'Mando detectado' : 'Conecta un mando y pulsa un boton para detectarlo.'}</p>
+          <p role="status">{demo ? 'Demostración activa' : device ? 'Mando detectado' : 'Conecta un mando y pulsa un botón para detectarlo.'}</p>
         </div>
         <div className="actions">
           <select id="devices" aria-label="Mando activo" value={device?.index ?? ''} disabled={demo || !devices.length}
-            onChange={(event) => setSelected(Number(event.target.value))}>
+            onChange={(event) => {
+              setSelected(Number(event.target.value));
+              setPreferences({ source: '', layout: 'auto', manualMapping: false });
+            }}>
             {!devices.length && <option value="">Sin mando detectado</option>}
-            {devices.map(({ id, index }) => <option key={index} value={index} title={id}>{/^2dc8-(?:301b|310a)(?:-|$)/i.test(id) || /\bVendor:\s*2dc8\s+Product:\s*(?:301b|310a)\b/i.test(id) ? '8BitDo Ultimate 2C Wireless' : id}</option>)}
+            {devices.map(({ id, index, identity }) =>
+              <option key={index} value={index} title={id}>{identity.name} · #{index + 1}</option>
+            )}
           </select>
-          <button id="demo" type="button" aria-pressed={demo} onClick={() => setDemo(!demo)}>
+          {import.meta.env.DEV && <button id="demo" type="button" aria-pressed={demo} onClick={() => {
+            setDemo(!demo);
+            setPreferences({ source: '', layout: 'auto', manualMapping: false });
+          }}>
             {demo ? 'Salir de demo' : 'Activar demo'}
-          </button>
+          </button>}
         </div>
       </section>
       <div className="panels">
         <section className="panel viewer">
-          <div className="heading"><h2>Visor</h2><span>{sample ? (standard ? 'Mapeo estandar' : 'Mapeo generico') : 'Sin mapeo'}</span></div>
-          <img src={controller} alt="Ilustracion de un mando Xbox One" />
+          <div className="heading"><h2>Visor</h2><span>{sample
+            ? sample.mapping === 'standard' ? 'Mapeo estándar' : standard ? 'Mapeo manual (supuesto)' : 'Mapeo genérico'
+            : 'Sin mapeo'}</span></div>
+          {(identity || demo) && <div className="device-info">
+            <strong>{demo ? 'Mando de demostración' : identity?.name}</strong>
+            {identity && <div className="device-meta">
+              {identity.vendorId && identity.productId && <span>VID:PID {identity.vendorId.toUpperCase()}:{identity.productId.toUpperCase()}</span>}
+              {identity.xinput && <span>XInput reportado</span>}
+              <span>{identity.evidence === 'vid-pid' ? 'Identificado por ID reportado' : identity.evidence === 'name' ? 'Identificado por nombre' : identity.evidence === 'vendor' ? 'Solo fabricante' : 'Modelo no identificado'}</span>
+              <details><summary>ID del navegador</summary><code>{device?.id}</code></details>
+            </div>}
+          </div>}
+          <div className="viewer-controls">
+            <label htmlFor="layout">Distribución visual</label>
+            <select id="layout" value={preference.layout} onChange={(event) =>
+              setPreferences({ ...preference, layout: event.target.value as Preferences['layout'] })}>
+              <option value="auto">Automática · {layouts[identity?.layout ?? 'xbox']}</option>
+              {Object.entries(layouts).map(([value, label]) => <option key={value} value={value}>{label}</option>)}
+            </select>
+          </div>
+          {sample && sample.mapping !== 'standard' && <div className="mapping-notice">
+            {sample.mapping === '' ? <>
+              <p>El navegador no garantiza la posición de las entradas; se mantienen sus índices crudos.</p>
+              <label className="mapping-toggle"><input type="checkbox" checked={preference.manualMapping}
+                onChange={(event) => setPreferences({ ...preference, manualMapping: event.target.checked })} />
+                Probar distribución estándar manualmente</label>
+            </> : <p>El mapeo {sample.mapping} no corresponde a un mando estándar; se muestran sus índices crudos.</p>}
+          </div>}
+          <ControllerView layout={layout} sample={sample} standard={standard} />
           <p id="activity">{active.map(({ name }) => name).join(' / ') || 'Sin entradas activas'}</p>
         </section>
         <section className="panel buttons">
           <div className="heading"><h2>Botones</h2><span>{active.length} activos</span></div>
           <div className="inputs">
-            {buttons.map(({ name, pressed, value }) => <div className={pressed ? 'input active' : 'input'} key={name}>
-              <strong>{name}</strong><span>{value.toFixed(2)}</span>
+            {buttons.map(({ name, pressed, value, index }) => <div className={pressed ? 'input active' : 'input'} key={index}>
+              <strong title={'Botón ' + index}>{name}</strong><span>{value.toFixed(2)}</span>
             </div>)}
           </div>
         </section>
-        <Axes axes={reading?.axes ?? []} standard={standard} triggers={triggers} reset={resetAxes} />
+        <Axes axes={current?.axes ?? []} standard={standard} triggers={triggers}
+          triggerLabels={[buttonName(layout, true, 6), buttonName(layout, true, 7)]} reset={resetAxes} />
         <section className="panel battery">
-          <div className="heading"><h2>Bater&iacute;a</h2><span>{demo ? 'Demo' : 'Sin lectura'}</span></div>
+          <div className="heading"><h2>Batería</h2><span>{demo ? 'Demo' : 'Sin lectura'}</span></div>
           <strong id="level">{demo ? '75%' : '--'}</strong>
-          {demo && <meter max={100} value={75} aria-label="Nivel de bateria simulado" />}
+          {demo && <meter max={100} value={75} aria-label="Nivel de batería simulado" />}
           <p>{demo ? 'Lectura simulada' : 'El navegador no entrega carga mediante Gamepad API.'}</p>
         </section>
       </div>

@@ -1,19 +1,22 @@
-﻿import { useEffect, useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
+import { identifyController, standardControls, type Button, type Identity } from './controllers';
 
-export const buttonNames = ['A', 'B', 'X', 'Y', 'LB', 'RB', 'LT', 'RT', 'View', 'Menu', 'LS', 'RS', 'Arriba', 'Abajo', 'Izquierda', 'Derecha', 'Guia'];
-
-type Button = Pick<GamepadButton, 'value' | 'pressed'>;
-type Sample = { mapping: string; axes: readonly number[]; buttons: readonly Button[] };
-type Device = { id: string; index: number };
+export type Sample = { mapping: string; axes: readonly number[]; buttons: readonly Button[] };
+export type Device = { id: string; index: number; mapping: string; identity: Identity };
 export type Axis = { value: number; min: number; max: number };
+type Reading = { source: string; sample: Sample; axes: Axis[] };
+
+export function deviceKey(device: Pick<Device, 'id' | 'index'>) {
+  return JSON.stringify([device.index, device.id]);
+}
 
 function demoSample(time: number): Sample {
   const phase = time / 900;
-  const pressed = Math.floor(time / 550) % buttonNames.length;
+  const pressed = Math.floor(time / 550) % standardControls.length;
   return {
     mapping: 'standard',
     axes: [Math.sin(phase), Math.cos(phase), Math.sin(phase * .6), Math.cos(phase * .6) * .75],
-    buttons: buttonNames.map((_, index) => {
+    buttons: standardControls.map((_, index) => {
       const value = index === 6 || index === 7
         ? (1 + Math.sin(phase + (index - 6) * Math.PI)) / 2
         : Number(index === pressed);
@@ -24,7 +27,7 @@ function demoSample(time: number): Sample {
 
 export function useGamepad(demo: boolean, selected: number | null) {
   const [devices, setDevices] = useState<Device[]>([]);
-  const [reading, setReading] = useState<{ sample: Sample; axes: Axis[] } | null>(null);
+  const [reading, setReading] = useState<Reading | null>(null);
   const ranges = useRef<Axis[]>([]);
 
   useEffect(() => {
@@ -32,6 +35,7 @@ export function useGamepad(demo: boolean, selected: number | null) {
     let source = '';
     let signature = '';
     ranges.current = [];
+    setReading(null);
 
     function frame(time: number) {
       let pads: Gamepad[] = [];
@@ -41,15 +45,17 @@ export function useGamepad(demo: boolean, selected: number | null) {
         // The demo is available if gamepad access is blocked.
       }
 
-      const nextDevices = pads.map(({ id, index }) => ({ id, index }));
-      const nextSignature = JSON.stringify(nextDevices);
+      // Avoid rediscovering identity / rebuilding the selector on every frame.
+      const nextSignature = JSON.stringify(pads.map(({ id, index, mapping }) => [id, index, mapping]));
       if (nextSignature !== signature) {
         signature = nextSignature;
-        setDevices(nextDevices);
+        setDevices(pads.map(({ id, index, mapping }) => ({
+          id, index, mapping, identity: identifyController(id),
+        })));
       }
 
       const device = pads.find((pad) => pad.index === selected) ?? pads[0];
-      const nextSource = demo ? 'demo' : device ? JSON.stringify([device.index, device.id]) : '';
+      const nextSource = demo ? 'demo' : device ? deviceKey(device) : '';
       if (nextSource !== source) {
         source = nextSource;
         ranges.current = [];
@@ -63,6 +69,7 @@ export function useGamepad(demo: boolean, selected: number | null) {
           max: Math.max(value, ranges.current[index]?.max ?? value),
         }));
         setReading({
+          source,
           sample: {
             mapping: sample.mapping,
             axes: [...sample.axes],
