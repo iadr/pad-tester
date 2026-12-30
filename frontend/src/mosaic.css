@@ -1,4 +1,8 @@
 .mosaic {
+  --pad1: var(--ps-triangle);
+  --pad2: var(--ps-cross);
+  --pad3: var(--ps-circle);
+  --pad4: var(--ps-square);
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 14px;
@@ -6,12 +10,16 @@
 .mosaic .pad-card {
   position: relative;
   border: 1px solid var(--line);
-  border-top: 3px solid var(--accent);
+  background: color-mix(in srgb, var(--accent) 6%, var(--panel));
 }
-.pad-card:nth-child(2) { --accent: #91bbff; }
-.pad-card:nth-child(3) { --accent: #ffb477; }
-.pad-card:nth-child(4) { --accent: #d6a4ff; }
-.pad-card:hover { border-color: var(--accent); }
+.pad-card:nth-child(1) { --accent: var(--pad1); }
+.pad-card:nth-child(2) { --accent: var(--pad2); }
+.pad-card:nth-child(3) { --accent: var(--pad3); }
+.pad-card:nth-child(4) { --accent: var(--pad4); }
+.pad-card:hover, .pad-card:focus-within {
+  border-color: var(--accent);
+  background: color-mix(in srgb, var(--accent) 12%, var(--panel));
+}
 .pad-card button {
   background: transparent;
   padding: 0;

@@ -8,6 +8,13 @@
   --line: #353948;
   --muted: #b0b6c7;
   --accent: #a9f28d;
+
+  
+  --ps-triangle: #6be4df;
+  --ps-cross: #767ee1;
+  --ps-circle: #f75f66;
+  --ps-square: #f69dc8;
+  
 }
 body { margin: 0; }
 header { border-bottom: 1px solid var(--line); background: #15171d; }
