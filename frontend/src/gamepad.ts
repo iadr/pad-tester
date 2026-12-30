@@ -3,6 +3,7 @@ import { identifyController, standardControls, type Button, type Identity } from
 
 export type Sample = { mapping: string; axes: readonly number[]; buttons: readonly Button[] };
 export type Device = { id: string; index: number; mapping: string; identity: Identity };
+export type LiveDevice = Device & { sample: Sample };
 export type Axis = { value: number; min: number; max: number };
 type Reading = { source: string; sample: Sample; axes: Axis[] };
 
@@ -25,8 +26,8 @@ function demoSample(time: number): Sample {
   };
 }
 
-export function useGamepad(demo: boolean, selected: number | null) {
-  const [devices, setDevices] = useState<Device[]>([]);
+export function useGamepad(demo: boolean, selected: string | null) {
+  const [devices, setDevices] = useState<LiveDevice[]>([]);
   const [reading, setReading] = useState<Reading | null>(null);
   const ranges = useRef<Axis[]>([]);
 
@@ -34,6 +35,7 @@ export function useGamepad(demo: boolean, selected: number | null) {
     let request: number;
     let source = '';
     let signature = '';
+    let metadata: Device[] = [];
     ranges.current = [];
     setReading(null);
 
@@ -45,38 +47,40 @@ export function useGamepad(demo: boolean, selected: number | null) {
         // The demo is available if gamepad access is blocked.
       }
 
-      // Avoid rediscovering identity / rebuilding the selector on every frame.
+      // Resolve identities only when the connected devices change.
       const nextSignature = JSON.stringify(pads.map(({ id, index, mapping }) => [id, index, mapping]));
-      if (nextSignature !== signature) {
+      const changed = nextSignature !== signature;
+      if (changed) {
         signature = nextSignature;
-        setDevices(pads.map(({ id, index, mapping }) => ({
+        metadata = pads.map(({ id, index, mapping }) => ({
           id, index, mapping, identity: identifyController(id),
-        })));
+        }));
       }
 
-      const device = pads.find((pad) => pad.index === selected) ?? pads[0];
+      const live = pads.map(({ mapping, axes, buttons }, i) => ({
+        ...metadata[i],
+        sample: {
+          mapping,
+          axes: [...axes],
+          buttons: buttons.map(({ value, pressed }) => ({ value, pressed })),
+        },
+      }));
+      if (live.length || changed) setDevices(live);
+      const device = live.find(pad => deviceKey(pad) === selected) ?? live[0];
       const nextSource = demo ? 'demo' : device ? deviceKey(device) : '';
       if (nextSource !== source) {
         source = nextSource;
         ranges.current = [];
       }
 
-      const sample = demo ? demoSample(time) : device;
+      const sample = demo ? demoSample(time) : device?.sample;
       if (sample) {
         ranges.current = sample.axes.map((value, index) => ({
           value,
           min: Math.min(value, ranges.current[index]?.min ?? value),
           max: Math.max(value, ranges.current[index]?.max ?? value),
         }));
-        setReading({
-          source,
-          sample: {
-            mapping: sample.mapping,
-            axes: [...sample.axes],
-            buttons: sample.buttons.map(({ value, pressed }) => ({ value, pressed })),
-          },
-          axes: ranges.current,
-        });
+        setReading({ source, sample, axes: ranges.current });
       } else {
         setReading(null);
       }

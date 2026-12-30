@@ -1,0 +1,53 @@
+.mosaic {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 14px;
+}
+.mosaic .pad-card {
+  position: relative;
+  border: 1px solid var(--line);
+  border-top: 3px solid var(--accent);
+}
+.pad-card:nth-child(2) { --accent: #91bbff; }
+.pad-card:nth-child(3) { --accent: #ffb477; }
+.pad-card:nth-child(4) { --accent: #d6a4ff; }
+.pad-card:hover { border-color: var(--accent); }
+.pad-card button {
+  background: transparent;
+  padding: 0;
+  border: 0;
+  text-align: left;
+  overflow-wrap: anywhere;
+}
+.pad-card button::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  border-radius: 12px;
+}
+.pad-card b { color: var(--accent); margin-right: 8px; }
+.pad-preview { display: flex; align-items: center; justify-content: center; gap: 3%; }
+.pad-preview .controller-visual { min-width: 0; min-height: 0; padding: 12px 0; }
+.pad-preview .controller-visual svg { max-height: 190px; }
+.pad-preview .stick-plot { width: min(19%, 110px); }
+.pad-card p { text-align: center; margin: 0 0 12px; font-size: .875rem; }
+.pad-card .inputs { grid-template-columns: repeat(auto-fit, minmax(65px, 1fr)); }
+.pad-card .input {
+  position: relative;
+  overflow: hidden;
+  text-align: center;
+  padding: 7px 0;
+  font-weight: 600;
+}
+.pad-card .input span {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  background: var(--accent);
+  color: #101116;
+}
+@media (max-width: 800px) {
+  .mosaic { grid-template-columns: minmax(0, 1fr); }
+}

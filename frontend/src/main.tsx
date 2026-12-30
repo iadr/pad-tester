@@ -4,6 +4,7 @@ import { Axes } from './axes';
 import { ControllerView } from './controller-view';
 import { buttonName, canUseStandardMapping, layouts, standardControls, triggerValues, type Layout } from './controllers';
 import { deviceKey, useGamepad } from './gamepad';
+import { Mosaic } from './mosaic';
 import './style.css';
 
 const restingButtons = standardControls.map(() => ({ pressed: false, value: 0 }));
@@ -12,10 +13,17 @@ type Preferences = { source: string; layout: Layout | 'auto'; manualMapping: boo
 function App() {
   const [demoEnabled, setDemo] = useState(false);
   const demo = import.meta.env.DEV && demoEnabled;
-  const [selected, setSelected] = useState<number | null>(null);
+  const [selected, setSelected] = useState<string | null>(null);
   const [preferences, setPreferences] = useState<Preferences>({ source: '', layout: 'auto', manualMapping: false });
   const { devices, reading, resetAxes } = useGamepad(demo, selected);
-  const device = devices.find((pad) => pad.index === selected) ?? devices[0];
+  const focused = devices.find(pad => deviceKey(pad) === selected);
+  const device = focused ?? devices[0];
+  const multi = !demo && devices.length > 1;
+  const showMosaic = multi && !focused;
+  const clearSelection = selected !== null && (!multi || !focused);
+  useEffect(() => {
+    if (clearSelection) setSelected(null);
+  }, [clearSelection]);
   const source = demo ? 'demo' : device ? deviceKey(device) : '';
   useEffect(() => {
     setPreferences({ source, layout: 'auto', manualMapping: false });
@@ -40,20 +48,23 @@ function App() {
     <main>
       <section className="intro">
         <div>
-          <h1>Prueba de mando</h1>
-          <p role="status">{demo ? 'Demostración activa' : device ? 'Mando detectado' : 'Conecta un mando y pulsa un botón para detectarlo.'}</p>
+          <h1>{showMosaic ? 'Prueba de mandos' : 'Prueba de mando'}</h1>
+          <p role="status">{showMosaic ? 'Selecciona un mando para revisar sus entradas.' :
+            demo ? 'Demostración activa' : device ? 'Mando detectado' : 'Conecta un mando y pulsa un botón para detectarlo.'}</p>
         </div>
         <div className="actions">
-          <select id="devices" aria-label="Mando activo" value={device?.index ?? ''} disabled={demo || !devices.length}
+          {multi && !showMosaic && <button type="button" onClick={() => setSelected(null)}>Atrás</button>}
+          {(!showMosaic || devices.length > 4) && <select id="devices" aria-label="Mando activo" value={showMosaic || !device ? '' : deviceKey(device)} disabled={demo || !devices.length}
             onChange={(event) => {
-              setSelected(Number(event.target.value));
+              setSelected(event.target.value);
               setPreferences({ source: '', layout: 'auto', manualMapping: false });
             }}>
             {!devices.length && <option value="">Sin mando detectado</option>}
+            {showMosaic && <option value="" disabled>Seleccionar mando</option>}
             {devices.map(({ id, index, identity }) =>
-              <option key={index} value={index} title={id}>{identity.name} · #{index + 1}</option>
+              <option key={index} value={deviceKey({ id, index })} title={id}>{identity.name} · #{index + 1}</option>
             )}
-          </select>
+          </select>}
           {import.meta.env.DEV && <button id="demo" type="button" aria-pressed={demo} onClick={() => {
             setDemo(!demo);
             setPreferences({ source: '', layout: 'auto', manualMapping: false });
@@ -62,7 +73,7 @@ function App() {
           </button>}
         </div>
       </section>
-      <div className="panels">
+      {showMosaic ? <Mosaic devices={devices.slice(0, 4)} onSelect={setSelected} /> : <div className="panels">
         <section className="panel viewer">
           <div className="heading"><h2>Visor</h2><span>{sample
             ? sample.mapping === 'standard' ? 'Mapeo estándar' : standard ? 'Mapeo manual (supuesto)' : 'Mapeo genérico'
@@ -111,7 +122,7 @@ function App() {
           {demo && <meter max={100} value={75} aria-label="Nivel de batería simulado" />}
           <p>{demo ? 'Lectura simulada' : 'El navegador no entrega carga mediante Gamepad API.'}</p>
         </section>
-      </div>
+      </div>}
     </main>
   </>;
 }
