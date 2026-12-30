@@ -1,0 +1,11 @@
+.vscode
+.idea
+*.swp
+*.log
+*.tmp
+*.bak
+*.cache
+*.DS_Store
+dist
+build
+/docs/propuestas
