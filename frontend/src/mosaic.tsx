@@ -1,4 +1,5 @@
 import { ControllerView } from './controller-view';
+import { ActiveButtons, ButtonLabel } from './button-label';
 import { buttonName, canUseStandardMapping, getButtonValue, stickPosition } from './controllers';
 import { deviceKey, type LiveDevice } from './gamepad';
 import './mosaic.css';
@@ -25,15 +26,15 @@ function PadCard({ device, onSelect }: { device: LiveDevice; onSelect: () => voi
         </div>;
       })}
     </div>
-    <p>{active.join(' / ') || 'Sin entradas activas'}</p>
+    <p><ActiveButtons names={active} /></p>
     <div className="inputs">
       {sample.buttons.map((button, i) => {
         const value = getButtonValue(button);
         const analog = (standard && (i === 6 || i === 7)) || (value > 0 && value < 1);
         const fill = analog ? value : Number(button.pressed);
         return <span className="input" key={i} title={value.toFixed(2)}>
-          {names[i]}
-          <span aria-hidden="true" style={{ clipPath: 'inset(0 ' + (1 - fill) * 100 + '% 0 0)' }}>{names[i]}</span>
+          <ButtonLabel name={names[i]} />
+          <span aria-hidden="true" style={{ clipPath: 'inset(0 ' + (1 - fill) * 100 + '% 0 0)' }}><ButtonLabel name={names[i]} /></span>
         </span>;
       })}
     </div>

@@ -44,6 +44,8 @@
 .pad-card .input {
   position: relative;
   overflow: hidden;
+  place-content: center;
+  place-items: center;
   text-align: center;
   padding: 7px 0;
   font-weight: 600;

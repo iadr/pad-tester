@@ -155,10 +155,10 @@ export type StandardControl = typeof standardControls[number];
 export type Button = Pick<GamepadButton, 'value' | 'pressed'>;
 
 const xboxNames = ['A', 'B', 'X', 'Y', 'LB', 'RB', 'LT', 'RT', 'View', 'Menu', 'LS', 'RS', 'Arriba', 'Abajo', 'Izquierda', 'Derecha', 'Guía'];
-const switchNames = ['B', 'A', 'Y', 'X', 'L', 'R', 'ZL', 'ZR', '−', '+', 'L Stick', 'R Stick', 'Arriba', 'Abajo', 'Izquierda', 'Derecha', 'Home'];
+const switchNames = ['B', 'A', 'Y', 'X', 'L', 'R', 'ZL', 'ZR', 'Minus', 'Plus', 'L Stick', 'R Stick', 'Arriba', 'Abajo', 'Izquierda', 'Derecha', 'Home'];
 const names: Record<Layout, readonly string[]> = {
   xbox: xboxNames,
-  playstation: ['✕', '○', '□', '△', 'L1', 'R1', 'L2', 'R2', 'Create / Share', 'Options', 'L3', 'R3', 'Arriba', 'Abajo', 'Izquierda', 'Derecha', 'PS'],
+  playstation: ['Cruz', 'Círculo', 'Cuadrado', 'Triángulo', 'L1', 'R1', 'L2', 'R2', 'Create / Share', 'Options', 'L3', 'R3', 'Arriba', 'Abajo', 'Izquierda', 'Derecha', 'PS'],
   'switch-pro': switchNames,
   'switch2-pro': switchNames,
 };

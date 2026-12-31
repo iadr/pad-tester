@@ -20,7 +20,7 @@ body { margin: 0; }
 header { border-bottom: 1px solid var(--line); background: #15171d; }
 .top, main { width: min(100% - 32px, 1300px); margin-inline: auto; }
 .top, .intro, .actions, .heading { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
-.top { padding-block: 14px; }
+.top { padding-block: 14px; justify-content: space-between; }
 .brand { margin-right: auto; color: inherit; font-size: 1.25rem; font-weight: 800; text-decoration: none; }
 .brand span { color: var(--accent); }
 main { padding-block: 30px; }
@@ -70,6 +70,7 @@ button:hover, select:hover { border-color: var(--accent); }
 }
 #activity { text-align: center; min-height: 1.5em; overflow-wrap: anywhere; }
 .buttons { grid-area: buttons; }
+.buttons .input { place-content: center; place-items: center; text-align: center; }
 .axes { grid-area: axes; }
 .battery { grid-area: battery; }
 .inputs { display: grid; grid-template-columns: repeat(auto-fill, minmax(73px, 1fr)); gap: 6px; }

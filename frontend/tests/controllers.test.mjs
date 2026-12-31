@@ -63,7 +63,7 @@ test('button identifiers follow the standard positional layout', () => {
   assert.equal(standardControls[10], 'leftStick');
   assert.equal(standardControls[15], 'dPadRight');
   assert.equal(buttonName('xbox', true, 0), 'A');
-  assert.equal(buttonName('playstation', true, 0), '✕');
+  assert.equal(buttonName('playstation', true, 0), 'Cruz');
   assert.equal(buttonName('switch-pro', true, 0), 'B');
   assert.equal(buttonName('switch2-pro', true, 3), 'X');
   assert.equal(buttonName('xbox', false, 0), 'B0');
