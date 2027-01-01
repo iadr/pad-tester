@@ -4,12 +4,27 @@ import { bluetooth, watchBattery, type BleReading } from './ble-battery';
 import type { Identity } from './controllers';
 
 const levels = ['Crítica', 'Baja', 'Media', 'Alta', 'Completa'];
+const browsers: [RegExp, string][] = [
+  [/Edg(?:A|iOS)?\//, 'Microsoft Edge'],
+  [/OPR\//, 'Opera'],
+  [/SamsungBrowser\//, 'Samsung Internet'],
+  [/Firefox\/|FxiOS\//, 'Firefox'],
+  [/Chromium\//, 'Chromium'],
+  [/Chrome\/|CriOS\//, 'Chrome'],
+  [/Version\/.*Safari\//, 'Safari'],
+];
+const browser = browsers.find(([pattern]) => pattern.test(navigator.userAgent))?.[1] ?? 'Este navegador';
+const hasBluetooth = typeof bluetooth?.requestDevice === 'function';
+const hasHid = typeof hid?.requestDevice === 'function';
 
 export function Battery({ demo, identity }: { demo: boolean; identity?: Identity }) {
   const ble = identity?.family === '8bitdo' && (identity.productId === '301b' ||
     (!identity.productId && /ultimate 2c/i.test(identity.name)));
   const ds4 = identity?.name === 'DualShock 4';
   const supported = ble || ds4 || identity?.layout === 'switch-pro';
+  const compatible = supported ? (ble ? hasBluetooth : hasHid) : hasBluetooth || hasHid;
+  const method = supported ? (ble ? 'Web Bluetooth' : 'WebHID')
+    : [hasBluetooth && 'Web Bluetooth', hasHid && 'WebHID'].filter(Boolean).join(' y ');
   const [reading, setReading] = useState<Reading | BleReading | null>(null);
   const [message, setMessage] = useState(ble
     ? 'Selecciona el Ultimate 2C conectado por Bluetooth.'
@@ -34,12 +49,15 @@ export function Battery({ demo, identity }: { demo: boolean; identity?: Identity
     <div className="heading"><h2>Batería</h2>
       <span>{demo ? 'Demo' : reading ? (ble ? 'Bluetooth LE' : 'WebHID') : waiting ? 'Esperando' : 'Sin lectura'}</span>
     </div>
+    <p><strong>{browser}</strong> · {compatible
+      ? `Compatible con la lectura de batería mediante ${method}.`
+      : `Lectura de batería no disponible en esta sesión${method ? ' (' + method + ')' : ''}.`}</p>
     {demo ? <>
       <strong id="level">75%</strong>
       <meter max={100} value={75} aria-label="Nivel de batería simulado" />
       <p>Lectura simulada</p>
-    </> : !supported ? <p>Gamepad API no informa la batería de este mando.</p>
-      : !(ble ? bluetooth : hid) ? <p>Para leer la batería usa Chrome o Edge.</p>
+    </> : !supported ? <p>La app aún no admite la lectura de batería de este mando.</p>
+      : !compatible ? <p>Prueba con Chrome o Edge de escritorio en HTTPS o localhost.</p>
       : reading ? <>
         <strong id="level">{'percent' in reading ? reading.percent + '%' : levels[reading.level]}</strong>
         <meter max={'percent' in reading ? 100 : 4} value={'percent' in reading ? reading.percent : reading.level} aria-label="Nivel de batería" />
@@ -50,5 +68,7 @@ export function Battery({ demo, identity }: { demo: boolean; identity?: Identity
         <p role="status">{message}</p>
         {ds4 && !waiting && <p>Leer la batería activa el modo Bluetooth avanzado. Si el navegador u otra aplicación deja de detectar el mando, apágalo y vuelve a encenderlo.</p>}
       </>}
+    <p>Incluso en navegadores compatibles, algunos mandos no informan su nivel de batería.
+      Para mayor seguridad, verifica el nivel que muestra tu sistema operativo.</p>
   </section>;
 }
